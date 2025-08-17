@@ -26,10 +26,14 @@ public class TurretUpdatePanel : MonoBehaviour
     private void OnEnable()
     {
         turretUpdateButton.onClick.AddListener(TurretUprate);
+
+        MoneyManager.Instance.OnMoneyChanged += OnClickableButton;
     }
     private void OnDisable()
     {
         turretUpdateButton.onClick.RemoveAllListeners();
+
+        MoneyManager.Instance.OnMoneyChanged -= OnClickableButton;
     }
     public void GetSelectedTurretData(TurretData turret)
     {
@@ -44,10 +48,23 @@ public class TurretUpdatePanel : MonoBehaviour
         turretRadiusBar.value = turret.range;
 
         turretUpdateCost_TMP.text = turret.upgradeCost.ToString();
+
+        OnClickableButton(turret.upgradeCost);
     }
+    void OnClickableButton(long money)
+    {
+        //Para yeterli ise aktif oluyor
+        if (MoneyManager.Instance.Money >= selectedTurret.upgradeCost)
+        {
+            turretUpdateButton.GetComponent<Image>().sprite = buyActiveButtonSprite;
+        }
+        else
+            turretUpdateButton.GetComponent<Image>().sprite = buyPassiveButtonSprite;
+    }
+
     public void TurretUprate()
     {
-        if (50 <= selectedTurret.upgradeCost)
+        if (MoneyManager.Instance.SpendMoney(selectedTurret.upgradeCost))
         {
           //  playerMoney -= selectedTurret.upgradeCost;
 

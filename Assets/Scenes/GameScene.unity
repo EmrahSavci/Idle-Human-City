@@ -6122,7 +6122,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameData:
-    totalMoney: 1000
+    totalMoney: 100
     turrets:
     - id: Turret_1
       level: 0

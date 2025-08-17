@@ -74,11 +74,12 @@ public class BuyTurret : MonoBehaviour
     //Turret Satýn Alma iþlemi
     public void BuyTurretFunc()
     {
-        if (MoneyManager.Instance.Money >= childTurret.playerMoney)
+        if (MoneyManager.Instance.SpendMoney(childTurret.playerMoney))
         {
             collider.enabled = false;
             turretBuildArea.SetActive(false);
             turretParent.SetActive(true);
+            
             childTurret.BuyTurret();
         }
     }

@@ -87,6 +87,6 @@ public class TurretData
 [System.Serializable]
 public class TurretGameData
 {
-    public long totalMoney=1000;
+    public long totalMoney=0;
     public List<TurretData> turrets = new List<TurretData>();
 }

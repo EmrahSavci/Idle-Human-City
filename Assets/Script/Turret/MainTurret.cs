@@ -55,7 +55,7 @@ public class MainTurret : MonoBehaviour
         data = SaveManager.Instance.GetTurret(turretID);
         data.isOpen = true;
         data.id = turretID;
-
+       
         SaveManager.Instance.Save();
         childTurrets[turretIndex].gameObject.SetActive(true);
         GetTurretData(data);
