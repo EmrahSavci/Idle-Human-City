@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b2db86121404754db890f4c8dfe81b2, type: 3}
   m_Name: Bloom
   m_EditorClassIdentifier: 
-  active: 1
+  active: 0
   skipIterations:
     m_OverrideState: 1
     m_Value: 0
@@ -65,16 +65,16 @@ MonoBehaviour:
     m_Value: 0
   contrast:
     m_OverrideState: 1
-    m_Value: 38.2
+    m_Value: 71.7
   colorFilter:
     m_OverrideState: 1
     m_Value: {r: 0.7264151, g: 0.7264151, b: 0.7264151, a: 1}
   hueShift:
     m_OverrideState: 0
-    m_Value: 29
+    m_Value: -4
   saturation:
     m_OverrideState: 0
-    m_Value: 95.2
+    m_Value: 20
 --- !u!114 &-3357603926938260329
 MonoBehaviour:
   m_ObjectHideFlags: 3

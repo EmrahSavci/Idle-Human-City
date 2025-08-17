@@ -4,9 +4,10 @@ using UnityEngine;
 
 public class MainTurret : MonoBehaviour
 {
-    public string turretPref_ID = "TurretA_4";
-    public int turretID = 0;
+    
+    
     [SerializeField] Turret[] childTurrets;
+    [SerializeField] int turretIndex = 0;
     [Space(20)]
     [Header("Healty")]
     [SerializeField] float healty;
@@ -16,6 +17,7 @@ public class MainTurret : MonoBehaviour
     [Header("Fire Values")]
     [SerializeField] float damage = 20f;
     [SerializeField] float fireRate = 0.4f;
+    [SerializeField] float range = 5f;
     public float bulletMoveSpeed = 1f;
 
     [Space(20)]
@@ -26,20 +28,86 @@ public class MainTurret : MonoBehaviour
 
     public Action fire;
     public bool isFire = false;
+   
+    public string turretID; // Inspector’da her turret için farklı ID ver
+    public int playerMoney = 500;
+    private TurretData data;
+
     private void Start()
     {
-       Fire().Forget();
+        // Turret verisini al veya yoksa yeni oluştur
+        data = SaveManager.Instance.GetTurret(turretID);
+        if (data == null)
+        {
+            data = new TurretData();
+            data.id = turretID;
+            SaveManager.Instance.AddOrUpdateTurret(data);
+            SaveManager.Instance.Save();
+            GetTurretData(data);
+        }
     }
+    private void OnMouseDown()
+    {
+        UpdatePanels.instance.ShowTurretUpdatePanel(data);
+    }
+    public void BuyTurret()
+    {
+        data = SaveManager.Instance.GetTurret(turretID);
+        data.isOpen = true;
+        data.id = turretID;
 
+        SaveManager.Instance.Save();
+        childTurrets[turretIndex].gameObject.SetActive(true);
+        GetTurretData(data);
+    }
+    public void GetTurretData(TurretData data)
+    {
+        //Turret Daha önce satın alınmış ise son verilerini çek
+        if(data.isOpen)
+        {
+            turretIndex = data.turretIndex;
+            healty = data.health;
+            damage = data.damage;
+            fireRate = data.fireRate;
+            range= data.range;
+
+            childTurrets[turretIndex].gameObject.SetActive(true);
+        }
+    }
+    public void Upgrade()
+    {
+        if (playerMoney >= data.upgradeCost)
+        {
+            playerMoney -= data.upgradeCost;
+
+            data.level++;
+            data.health += 20f;
+            data.damage += 5f;
+            data.fireRate += 0.2f;
+            data.range += 1f;
+            data.upgradeCost += 50;
+            if (data.level % 10 == 0 && data.turretIndex<3)
+                data.turretIndex++;
+
+            SaveManager.Instance.AddOrUpdateTurret(data);
+            SaveManager.Instance.Save();
+
+            Debug.Log($"{turretID} upgrade yapıldı! Level: {data.level}");
+        }
+        else
+        {
+            Debug.Log("Yeterli para yok!");
+        }
+    }
     public async UniTask Fire()
     {
         while (isFire)
         {
            
-                for (int i = 0; i < childTurrets[turretID].bulletSpawnPositions.Length; i++)
+                for (int i = 0; i < childTurrets[turretIndex].bulletSpawnPositions.Length; i++)
                 {
 
-                    Transform bulletPos = childTurrets[turretID].bulletSpawnPositions[i];
+                    Transform bulletPos = childTurrets[turretIndex].bulletSpawnPositions[i];
                     GameObject _bullet = bullets[bulletPoolIndex];
                     _bullet.transform.position = bulletPos.position;
                     _bullet.SetActive(true);
