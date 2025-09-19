@@ -17,11 +17,28 @@ public class TurretUpdatePanel : MonoBehaviour
 
     [Space(15)]
     [Header("Progress Bars")]
+    [Header("Healty")]
     [SerializeField] private Slider turretHealtyBar;
-    [SerializeField] private Slider turretDamageBar;
-    [SerializeField] private Slider turretFireRateBar;
-    [SerializeField] private Slider turretRadiusBar;
+    [SerializeField] private TextMeshProUGUI healtyBarValue_Text;
+    [SerializeField] private TextMeshProUGUI healtyUpdateValue_Text;
 
+    [Space(10)]
+    [Header("Damage")]
+    [SerializeField] private Slider turretDamageBar;
+    [SerializeField] private TextMeshProUGUI damageBarValue_Text;
+    [SerializeField] private TextMeshProUGUI damageUpdateValue_Text;
+
+    [Space(10)]
+    [Header("Fire Rate")]
+    [SerializeField] private Slider turretFireRateBar;
+    [SerializeField] private TextMeshProUGUI firerateBarValue_Text;
+    [SerializeField] private TextMeshProUGUI firerateUpdateValue_Text;
+
+    [Space(10)]
+    [Header("Radius")]
+    [SerializeField] private Slider turretRadiusBar;
+    [SerializeField] private TextMeshProUGUI radiusBarValue_Text;
+    [SerializeField] private TextMeshProUGUI radiusUpdateValue_Text;
     TurretData selectedTurret;
     private void OnEnable()
     {
@@ -47,6 +64,11 @@ public class TurretUpdatePanel : MonoBehaviour
         turretFireRateBar.value = turret.fireRate;
         turretRadiusBar.value = turret.range;
 
+        healtyBarValue_Text.text = turret.health.ToString();
+        damageBarValue_Text.text = turret.damage.ToString();
+        firerateBarValue_Text.text = turret.fireRate.ToString();
+        radiusBarValue_Text.text = turret.range.ToString();
+
         turretUpdateCost_TMP.text = turret.upgradeCost.ToString();
 
         OnClickableButton(turret.upgradeCost);
@@ -63,10 +85,11 @@ public class TurretUpdatePanel : MonoBehaviour
     }
 
     public void TurretUprate()
-    {
+    {   
+        //eðer yeterli para var ise güncelle
         if (MoneyManager.Instance.SpendMoney(selectedTurret.upgradeCost))
         {
-          //  playerMoney -= selectedTurret.upgradeCost;
+          
 
             selectedTurret.level++;
             selectedTurret.health += 20f;
@@ -82,11 +105,39 @@ public class TurretUpdatePanel : MonoBehaviour
 
             Debug.Log($"{selectedTurret.id} upgrade yapýldý! Level: {selectedTurret.level}");
 
-            GetSelectedTurretData(selectedTurret);
+            UpdateBarValues(selectedTurret);
         }
         else
         {
             Debug.Log("Yeterli para yok!");
         }
+    }
+
+    void UpdateBarValues(TurretData turret)
+    {
+       
+        //Healty bar value animation
+        float currentHealtyBarValue = turretHealtyBar.value;
+        LeanTween.value(currentHealtyBarValue, turret.health, 0.5f).setOnUpdate((float value)=>turretHealtyBar.value=value);
+        healtyBarValue_Text.text = turret.health.ToString();
+        healtyUpdateValue_Text.text="+"+(turret.health-currentHealtyBarValue).ToString();
+
+        float currentDamageBarValue = turretDamageBar.value;
+        LeanTween.value(currentDamageBarValue, turret.damage, 0.5f).setOnUpdate((float value) => turretDamageBar.value = value);
+        damageBarValue_Text.text = turret.damage.ToString();
+        damageUpdateValue_Text.text = "+" + (turret.damage - currentDamageBarValue).ToString();
+
+        float currentFireRateBarValue = turretFireRateBar.value;
+        LeanTween.value(currentFireRateBarValue, turret.fireRate, 0.5f).setOnUpdate((float value) => turretFireRateBar.value = value);
+        firerateBarValue_Text.text = turret.fireRate.ToString();
+        firerateUpdateValue_Text.text = "+" + (turret.fireRate - currentFireRateBarValue).ToString();
+
+        float currentRadiusBarValue = turretRadiusBar.value;
+        LeanTween.value(currentRadiusBarValue, turret.range, 0.5f).setOnUpdate((float value) => turretRadiusBar.value = value);
+        radiusBarValue_Text.text = turret.range.ToString();
+        radiusUpdateValue_Text.text = "+" + (turret.range - currentRadiusBarValue).ToString();
+
+        GetSelectedTurretData(turret);
+
     }
 }

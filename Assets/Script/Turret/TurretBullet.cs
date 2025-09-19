@@ -62,7 +62,8 @@ public class TurretBullet : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.tag != "FX")
+        IDamagable damageable = collision.gameObject.GetComponent<IDamagable>();
+        if (damageable!=null)//collision.gameObject.tag != "FX"
         {
             ContactPoint contact = collision.contacts[0];
             Quaternion rot = Quaternion.FromToRotation(Vector3.forward, contact.normal);
@@ -70,9 +71,11 @@ public class TurretBullet : MonoBehaviour
             Vector3 pos = contact.point;
             Instantiate(scripttableObject.impactPrefab, pos, rot);
            // thisCollider.enabled = false;
-
+           
             thisRigidbody.linearVelocity = Vector3.zero;
             gameObject.SetActive(false);
+
+            damageable.Damage(scripttableObject.Damage);
         }
     }
 

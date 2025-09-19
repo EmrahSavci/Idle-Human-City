@@ -19,7 +19,8 @@ public class Turret : MonoBehaviour
     public float barrelRotateSpeed = 1f;
     
     [SerializeField] MainTurret mainTurret;
-
+    [SerializeField] Transform pylon;
+    public Transform enemyTarget;
      void Start()
     {
         //InvokeRepeating(nameof(Fire), 1, 1);
@@ -37,7 +38,22 @@ public class Turret : MonoBehaviour
     }
     private void Update()
     {
-        turretBarrel.Rotate(barrelRotateSpeed, 0, 0);
+        
+        
+        if(enemyTarget != null)
+        {
+            turretBarrel.Rotate(barrelRotateSpeed, 0, 0);
+
+            Vector3 dir = enemyTarget.position - pylon.position;
+            //dir.y = 0;
+
+            if (dir.sqrMagnitude > 0.01f)
+            {
+                Quaternion lookRotation = Quaternion.LookRotation(dir, Vector3.up);
+                pylon.rotation = Quaternion.Lerp(pylon.rotation, lookRotation, 5 * Time.deltaTime);
+            }
+
+        }
     }
     public void Fire()
     {

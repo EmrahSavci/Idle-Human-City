@@ -20,16 +20,18 @@ public class BuyTurret : MonoBehaviour
 
     TurretData turretData;
     [SerializeField] string turretID;
-
+    MoneyManager moneyManager;
 
     
     private void OnEnable()
     {
-        MoneyManager.Instance.OnMoneyChanged += OnClickableButton;
+
+        moneyManager=FindAnyObjectByType<MoneyManager>();
+       moneyManager.OnMoneyChanged += OnClickableButton;
     }
     private void OnDisable()
     {
-        MoneyManager.Instance.OnMoneyChanged -= OnClickableButton;
+        moneyManager.OnMoneyChanged -= OnClickableButton;
     }
     private void Start()
     {
