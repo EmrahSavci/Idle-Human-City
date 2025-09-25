@@ -1,6 +1,7 @@
 using Cysharp.Threading.Tasks;
 using System.Security.Cryptography.X509Certificates;
 using UnityEngine;
+using UnityEngine.InputSystem.LowLevel;
 
 public class Zombie : MonoBehaviour,IDamagable
 {
@@ -8,37 +9,87 @@ public class Zombie : MonoBehaviour,IDamagable
     [SerializeField] ZombieValues zombieValues;
     [SerializeField] Transform target;
     public bool isMove = false;
+    
+    string currentState;
+
+
+    float health;
+    bool isDie = false;
+
+    [Header("Components")]
     Animator animator;
-    string stateName;
+    BoxCollider boxCollider;
+    [SerializeField] ParticleSystem bloodEffect;
+    void OnEnable()
+    {
+        Health.OnTargetDie += OnTargetDied;
+    }
+
+    void OnDisable()
+    {
+        Health.OnTargetDie -= OnTargetDied;
+    }
     void Start()
     {
        animator = GetComponent<Animator>();
-        
+        boxCollider = GetComponent<BoxCollider>();
+
+
+        health = zombieValues.Health;
+
+        if (target == null)
+        {
+            // Target bir defa bulunur
+            FindNewTarget();
+        }
     }
-    void FindTarget()
+    
+
+    async void OnTargetDied(Health deadTarget)
     {
-        target = GameObject.FindGameObjectWithTag("target").transform;
+        if (target != null && deadTarget.transform == target)
+        {
+            await UniTask.Delay(1000);
+            FindNewTarget();
+        }
     }
+
+    void FindNewTarget()
+    {
+        GameObject t = GameObject.FindGameObjectWithTag("target");
+        if (t != null) target = t.transform;
+        Debug.Log("target:" + t.transform.parent.name);
+    }
+
+   
     // Update is called once per frame
     void Update()
     {
-        if(target==null && isMove)
+        if (isDie || target==null || !isMove) return;
+
+
+
+
+        float sqrDist = (transform.position - target.position).sqrMagnitude;
+        float attackRangeSqr = zombieValues.attackRange * zombieValues.attackRange;
+
+        if (sqrDist > attackRangeSqr && isMove)
         {
-            animator.Play("Idle");
-            FindTarget();
+            AnimationBlendPlay("Walk", zombieValues.moveAnimationBlendValues[Random.Range(0, zombieValues.moveAnimationBlendValues.Length)], zombieValues.speed);
+
+            //Follow target
+            transform.position = Vector3.MoveTowards(transform.position, target.position, zombieValues.speed * Time.deltaTime);
+
+            //Look At to target
+            Vector3 dir=target.position - transform.position;
+
+            Quaternion look=Quaternion.LookRotation(dir,Vector3.up);
+            transform.rotation= Quaternion.Lerp(transform.rotation, look, 5 * Time.deltaTime);
+            //transform.LookAt(target.position);
         }
-        else if(target!=null && isMove)
+        else
         {
-            if(Vector3.Distance(transform.position, target.position)>zombieValues.attackRange)
-            {
-                AnimationBlendPlay("Walk", 1, zombieValues.speed);
-                transform.position = Vector3.MoveTowards(transform.position, target.position, zombieValues.speed*Time.deltaTime);
-            }
-            else
-            {
-               
-                AnimationBlendPlay("Attack",1,zombieValues.speed);  
-            }
+            AnimationBlendPlay("Attack", zombieValues.attackAnimationBlendValues[Random.Range(0, zombieValues.attackAnimationBlendValues.Length)], zombieValues.speed);
         }
     }
     //Brown Up animasyonuna evet olarak atandý
@@ -48,37 +99,50 @@ public class Zombie : MonoBehaviour,IDamagable
     }
     void AnimationBlendPlay(string blendName,float value,float speed)
     {
+        if (currentState == blendName) return; // ayný animasyonu tekrar tetikleme
+
         animator.SetFloat(blendName, value);
         animator.speed = speed;
-        animator.Play(blendName);
-        stateName= blendName;
+        animator.CrossFadeInFixedTime(blendName, 0.1f);
+        currentState = blendName;
     }
     public async void Damage(float damage)
-    {   
-        isMove=false;
-        AnimationBlendPlay("Hit", Random.Range(0f,1f), 1);
+    {
+        if (isDie) return;
+
+        isMove = false;
+        AnimationBlendPlay("Hit", Random.Range(0f, 1f), 1);
+
+        bloodEffect.Play();
+
         await UniTask.WaitUntil(() =>
         {
             var stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-            return stateInfo.IsName(stateName) && stateInfo.normalizedTime >= 1f;
+            return stateInfo.IsName(currentState) && stateInfo.normalizedTime >= 1f;
         });
+        health -= damage;
 
-        isMove = true;
+        if (health <= 0f)
+            Die();
+        else
+            isMove = true;
     }
-
     public void Attack()
     {
-        
-        animator.SetFloat("Attack", Random.Range(0,2));
-        animator.Play("Attack");
+        if(target==null || isDie) return;
+
+        IDamagable damageable = target.gameObject.GetComponent<IDamagable>();
+        if (damageable != null)
+        {
+            damageable.Damage(zombieValues.damage);
+        }
     }
-    public void Move()
-    {
-        animator.SetFloat("Walk", Random.Range(0f, 1f));
-        animator.Play("Walking");
-    }
+   
     public void Die()
     {
-
+        isDie=true;
+        isMove = false;
+        AnimationBlendPlay("Die", Random.Range(0, 2), 1);
+        boxCollider.isTrigger = true;
     }
 }

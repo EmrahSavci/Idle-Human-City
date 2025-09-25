@@ -1,4 +1,4 @@
-using Cysharp.Threading.Tasks;
+﻿using Cysharp.Threading.Tasks;
 using Unity.Jobs.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -10,7 +10,7 @@ public class Turret : MonoBehaviour
     
 
     [Space(20)]
-    [Header("F�RE PREFAB")]
+    [Header("FİRE PREFAB")]
     [SerializeField] ParticleSystem sheelBullet;
     [SerializeField] ParticleSystem muzzleFlare;
     
@@ -42,15 +42,31 @@ public class Turret : MonoBehaviour
         
         if(enemyTarget != null)
         {
-            turretBarrel.Rotate(barrelRotateSpeed, 0, 0);
-
-            Vector3 dir = enemyTarget.position - pylon.position;
-            //dir.y = 0;
-
+            // turretBarrel.Rotate(barrelRotateSpeed, 0, 0);
+            Vector3 aimPoint = enemyTarget.position + Vector3.up*2;
+            Vector3 dir = aimPoint - pylon.position;
+           
+            Debug.DrawRay(pylon.position, dir,Color.red);
             if (dir.sqrMagnitude > 0.01f)
             {
                 Quaternion lookRotation = Quaternion.LookRotation(dir, Vector3.up);
-                pylon.rotation = Quaternion.Lerp(pylon.rotation, lookRotation, 5 * Time.deltaTime);
+
+                Vector3 euler = lookRotation.eulerAngles;
+
+                // Unity Euler açıları 0–360 arası gelir → önce -180 / 180’e dönüştürelim
+                if (euler.x > 180) euler.x -= 360;
+
+                // X açısını -15 ile +15 arası kısıtla
+                euler.x = Mathf.Clamp(euler.x, -15f, 15f);
+
+                // Y serbest, Z sabit kalsın
+                euler.z = 0f;
+
+                Quaternion clampedRotation = Quaternion.Euler(euler);
+
+                pylon.rotation = Quaternion.Lerp(pylon.rotation, clampedRotation, 5 * Time.deltaTime);
+
+                
             }
 
         }

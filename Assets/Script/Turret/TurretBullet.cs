@@ -77,6 +77,18 @@ public class TurretBullet : MonoBehaviour
 
             damageable.Damage(scripttableObject.Damage);
         }
+        if(collision.gameObject.tag != "FX")
+        {
+            ContactPoint contact = collision.contacts[0];
+            Quaternion rot = Quaternion.FromToRotation(Vector3.forward, contact.normal);
+
+            Vector3 pos = contact.point;
+            Instantiate(scripttableObject.impactPrefab, pos, rot);
+            // thisCollider.enabled = false;
+
+            thisRigidbody.linearVelocity = Vector3.zero;
+            gameObject.SetActive(false);
+        }
     }
 
     

@@ -12,12 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb214b4a40844584dbab01b3dfd8233c, type: 3}
   m_Name: Zombie
   m_EditorClassIdentifier: 
-  clips:
-  - {fileID: 7400046, guid: 3909ee616a7f7bb47a0f8e3c9576cc02, type: 3}
-  - {fileID: 7400048, guid: 3909ee616a7f7bb47a0f8e3c9576cc02, type: 3}
-  - {fileID: -203655887218126122, guid: 449f89c449206ff4f89cfeb43d895d01, type: 3}
-  - {fileID: -203655887218126122, guid: e7d90db29ed8d93429eb309d875d5c95, type: 3}
-  Healty: 50
-  damage: 5
-  speed: 2
+  Health: 250
+  damage: 50
+  speed: 3.82
   attackRange: 3
+  moveAnimationBlendValues:
+  - 0
+  - 0.33
+  - 0.66
+  - 1
+  attackAnimationBlendValues:
+  - 0
+  - 0.33
+  - 0.66
+  - 1
