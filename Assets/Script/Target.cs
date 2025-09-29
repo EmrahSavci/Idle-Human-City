@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class Health : MonoBehaviour,IDamagable
 {
-    public static event Action<Health> OnTargetDie; // event
+    public   Action<Health> OnTargetDie; // event
 
     public float health = 100f;
 

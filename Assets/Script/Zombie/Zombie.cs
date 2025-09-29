@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using System;
 using System.Security.Cryptography.X509Certificates;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
@@ -8,6 +9,7 @@ public class Zombie : MonoBehaviour,IDamagable
 
     [SerializeField] ZombieValues zombieValues;
     [SerializeField] Transform target;
+    public Action myDeath;
     public bool isMove = false;
     
     string currentState;
@@ -20,15 +22,7 @@ public class Zombie : MonoBehaviour,IDamagable
     Animator animator;
     BoxCollider boxCollider;
     [SerializeField] ParticleSystem bloodEffect;
-    void OnEnable()
-    {
-        Health.OnTargetDie += OnTargetDied;
-    }
-
-    void OnDisable()
-    {
-        Health.OnTargetDie -= OnTargetDied;
-    }
+    
     void Start()
     {
        animator = GetComponent<Animator>();
@@ -58,6 +52,7 @@ public class Zombie : MonoBehaviour,IDamagable
     {
         GameObject t = GameObject.FindGameObjectWithTag("target");
         if (t != null) target = t.transform;
+        target.gameObject.GetComponent<Health>().OnTargetDie += OnTargetDied;
         Debug.Log("target:" + t.transform.parent.name);
     }
 
@@ -75,7 +70,7 @@ public class Zombie : MonoBehaviour,IDamagable
 
         if (sqrDist > attackRangeSqr && isMove)
         {
-            AnimationBlendPlay("Walk", zombieValues.moveAnimationBlendValues[Random.Range(0, zombieValues.moveAnimationBlendValues.Length)], zombieValues.speed);
+            AnimationBlendPlay("Walk", zombieValues.moveAnimationBlendValues[UnityEngine.Random.Range(0, zombieValues.moveAnimationBlendValues.Length)], zombieValues.speed);
 
             //Follow target
             transform.position = Vector3.MoveTowards(transform.position, target.position, zombieValues.speed * Time.deltaTime);
@@ -89,7 +84,7 @@ public class Zombie : MonoBehaviour,IDamagable
         }
         else
         {
-            AnimationBlendPlay("Attack", zombieValues.attackAnimationBlendValues[Random.Range(0, zombieValues.attackAnimationBlendValues.Length)], zombieValues.speed);
+            AnimationBlendPlay("Attack", zombieValues.attackAnimationBlendValues[UnityEngine.Random.Range(0, zombieValues.attackAnimationBlendValues.Length)], zombieValues.speed);
         }
     }
     //Brown Up animasyonuna evet olarak atandý
@@ -111,7 +106,7 @@ public class Zombie : MonoBehaviour,IDamagable
         if (isDie) return;
 
         isMove = false;
-        AnimationBlendPlay("Hit", Random.Range(0f, 1f), 1);
+        AnimationBlendPlay("Hit", UnityEngine.Random.Range(0f, 1f), 1);
 
         bloodEffect.Play();
 
@@ -140,9 +135,11 @@ public class Zombie : MonoBehaviour,IDamagable
    
     public void Die()
     {
-        isDie=true;
+        target.gameObject.GetComponent<Health>().OnTargetDie -= OnTargetDied;
+        isDie =true;
         isMove = false;
-        AnimationBlendPlay("Die", Random.Range(0, 2), 1);
-        boxCollider.isTrigger = true;
+        AnimationBlendPlay("Die",   UnityEngine.Random.Range(0, 2), 1);
+        boxCollider.enabled = false;
+        GetComponent<Health>().OnTargetDie?.Invoke(GetComponent<Health>());
     }
 }

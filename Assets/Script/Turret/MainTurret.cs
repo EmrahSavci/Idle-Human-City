@@ -2,6 +2,7 @@ using Cysharp.Threading.Tasks;
 using System;
 using UnityEditor;
 using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
 
 public class MainTurret : MonoBehaviour
 {
@@ -83,7 +84,7 @@ public class MainTurret : MonoBehaviour
     }
     void Update()
     {
-
+        
         Collider[] hits = Physics.OverlapSphere(transform.position, range, targetLayer);
         if (hits.Length > 0)
         {
@@ -98,8 +99,13 @@ public class MainTurret : MonoBehaviour
                     childTurrets[turretIndex].enemyTarget = targetEnemy;
 
                     FindedTarget();
+                    IDamagable zombieHealty=targetEnemy.GetComponent<IDamagable>();
+                    if (zombieHealty != null)
+                        targetEnemy.gameObject.GetComponent<Health>().OnTargetDie += OnTargetDied;
 
-                    hasTargetFound = true; // Artýk hedef bulundu
+                       
+                   
+                            hasTargetFound = true; // Artýk hedef bulundu
                 }
                 
             }
@@ -120,6 +126,14 @@ public class MainTurret : MonoBehaviour
         }
 
 
+    }
+     void OnTargetDied(Health deadTarget)
+    {
+        if (targetEnemy != null && deadTarget.transform == targetEnemy)
+        {
+            
+            NullTarget();
+        }
     }
     void NullTarget()
     {
