@@ -56,7 +56,7 @@ public class MoneyManager : MonoBehaviour
         }
         return false;
     }
-    void UpdateMoneyUI(long money)
+    public void UpdateMoneyUI(long money)
     {
         totalMoney_Text.text=FormatMoney(money);
     }

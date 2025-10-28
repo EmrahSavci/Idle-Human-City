@@ -8,7 +8,7 @@ public class SaveManager : MonoBehaviour
     public static SaveManager Instance;
 
     private string savePath;
-    public TurretGameData gameData = new TurretGameData();
+    public GameData gameData = new GameData();
 
     private void Awake()
     {
@@ -37,13 +37,13 @@ public class SaveManager : MonoBehaviour
         if (File.Exists(savePath))
         {
             string json = File.ReadAllText(savePath);
-            gameData = JsonUtility.FromJson<TurretGameData>(json);
+            gameData = JsonUtility.FromJson<GameData>(json);
             Debug.Log("Veriler yüklendi.");
         }
         else
         {
             Debug.Log("Kayýt bulunamadý, yeni kayýt oluþturuluyor.");
-            gameData = new TurretGameData();
+            gameData = new GameData();
         }
     }
     [MenuItem("Tools/Delete Save File")]
@@ -84,6 +84,27 @@ public class SaveManager : MonoBehaviour
             gameData.turrets.Add(turret);
         }
     }
+    public HomeData GetHome(string id)
+    {
+        return gameData.homeData.Find(t => t.homeID == id);
+    }
+
+    public void OpenOrUpdateHome(HomeData home)
+    {
+        var homeData = GetHome(home.homeID);
+        if (homeData != null)
+        {
+            homeData.homeIndex=home.homeIndex;
+            homeData.homeLevel=home.homeLevel;
+            homeData.totalHumanCount=home.totalHumanCount;
+            homeData.currentHumanCount=home.currentHumanCount;
+            homeData.updateMoneyAmount=home.updateMoneyAmount;
+        }
+        else
+        {
+            gameData.homeData.Add(home);
+        }
+    }
 }
 [System.Serializable]
 public class TurretData
@@ -99,19 +120,62 @@ public class TurretData
     public bool isOpen = false;
     public System.Action update;
 }
+[System.Serializable]
 public class ZombieData
 {
     
     public float health = 25f;
     public float damage = 5f;
     public float runSpeed = 5f;
-       // saniyede kaç atýþ
+       
     
 }
 [System.Serializable]
-public class TurretGameData
+public class HumanSpawnData
+{
+    public int curretHumanCount = 0;
+    public int maxSpawnCount=5;
+    public long capacityMoney=50;
+
+    public float spawnHumanMoney = 1f;
+
+    public float spawnSpeedTimer = 3f;
+    public long spawnSpeedMoney = 100;
+
+}
+
+
+[System.Serializable]
+
+public class HomeData
+{
+    public string homeID = "A Blok_Home1";
+    public bool isActive = false;
+    public int homeIndex = 0;
+    public int homeLevel = 1;
+
+    public int totalHumanCount = 5;
+    public int currentHumanCount = 0;
+
+    public long firstEarnMoneyAmount = 10;
+    public long updateMoneyAmount = 100;
+
+    public long x3MoneyAmount=500;
+    public bool isx3Buying = false;
+
+    public long autoCollectMoneyAmount = 600;
+    public bool isAutoCollectBuying = false;
+
+    public float earnMoneyTimer = 3f;
+}
+
+[System.Serializable]
+
+public class GameData
 {
     public long totalMoney=0;
     public List<TurretData> turrets = new List<TurretData>();
     public ZombieData zombieData = new ZombieData();
+    public HumanSpawnData humanSpawnData =new HumanSpawnData();
+    public List<HomeData> homeData =new List<HomeData>();
 }
