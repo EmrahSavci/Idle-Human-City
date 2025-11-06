@@ -1,16 +1,29 @@
+using System;
 using UnityEngine;
 
 public class Build : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
 
-    // Update is called once per frame
-    void Update()
+    public HumanReachToHome HumanReachToHome;
+   
+    private void OnEnable()
+    {
+       HumanReachToHome.BuildHumanReach += GetComponentInParent<BuildBase>().GetHuman;
+    }
+    private void OnDisable()
+    {
+        HumanReachToHome.BuildHumanReach -= GetComponentInParent<BuildBase>().GetHuman;
+    }
+    public void Init()
     {
         
+        SpawnHumanManager.instance.AddBuild(this);
     }
+    
+}
+[System.Serializable]
+public class HumanReachToHome
+{
+    public Action BuildHumanReach;
+    public Transform doorEnterPoint;
 }

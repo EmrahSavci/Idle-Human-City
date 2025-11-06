@@ -9,7 +9,7 @@ public class BuildBase : MonoBehaviour
     [Space(15)]
     [Header("Referances")]
     [SerializeField] private HomeData homeData;
-
+    [SerializeField] private BuildMoneyPanel homeMoneyPanel;
     [SerializeField] private Build[] _childHomes;
     [SerializeField] private MeshRenderer buildBuyArea;
     [SerializeField] private TextMeshProUGUI buildBuyMoneyAmountText;
@@ -18,7 +18,7 @@ public class BuildBase : MonoBehaviour
 
     private void OnEnable()
     {
-        MoneyManager.Instance.OnMoneyChanged += OnChangedMoney;
+       
     }
 
     private void OnDisable()
@@ -27,10 +27,24 @@ public class BuildBase : MonoBehaviour
     }
     private void OnMouseDown()
     {
-        UpdatePanels.instance.ShowHomeUpdatePanel(homeData, homeFirstValues.blockName, homeFirstValues.homeName);
+        if (homeData.isActive)
+            UpdatePanels.instance.ShowHomeUpdatePanel(homeData, homeFirstValues.blockName, homeFirstValues.homeName);
+        else if(MoneyManager.Instance.SpendMoney((int)homeData.firstEarnMoneyAmount))
+        {
+            buildBuyArea.gameObject.SetActive(false);
+            _childHomes[homeData.homeIndex].gameObject.SetActive(true);
+            homeData.isActive = true;
+            SaveManager.Instance.OpenOrUpdateHome(homeData);
+            SaveManager.Instance.Save();
+        }
+    }
+    private void Awake()
+    {
+        homeMoneyPanel = GetComponentInChildren<BuildMoneyPanel>();
     }
     void Start()
     {
+        MoneyManager.Instance.OnMoneyChanged += OnChangedMoney;
         homeData = SaveManager.Instance.GetHome(homeFirstValues._homeID);
         if(homeData == null )
         {
@@ -49,9 +63,23 @@ public class BuildBase : MonoBehaviour
             homeData.firstEarnMoneyAmount = homeFirstValues.homeOpenMoneyAmount;
             homeData.isAutoCollectBuying = false;
             homeData.isx3Buying = false;
+            homeData.barValue = homeFirstValues.barValue;
+            homeData.homeImage = homeFirstValues.homeImage;
             SaveManager.Instance.OpenOrUpdateHome(homeData);
             SaveManager.Instance.Save();
         }
+        if (homeData.isActive)
+        {
+            buildBuyArea.gameObject.SetActive(false);
+            _childHomes[homeData.homeIndex].gameObject.SetActive(true);
+            if(homeData.currentHumanCount!=homeData.totalHumanCount)
+            {
+                _childHomes[homeData.homeIndex].Init();
+                homeMoneyPanel._peopleCountPanel.gameObject.SetActive(true);
+                homeMoneyPanel.UpdateHumanCountAtHome(homeData.currentHumanCount, homeData.totalHumanCount);
+            }
+        }
+        else
         OnChangedMoney(MoneyManager.Instance.Money);
     }
     public void OnChangedMoney(long money)
@@ -67,5 +95,15 @@ public class BuildBase : MonoBehaviour
 
         }
     }
-    
+    public void GetHuman()
+    {
+        homeData.currentHumanCount++;
+        homeMoneyPanel.UpdateHumanCountAtHome(homeData.currentHumanCount, homeData.totalHumanCount);
+        SaveManager.Instance.OpenOrUpdateHome(homeData);
+        SaveManager.Instance.Save();
+    }
+    public void DeathHuman()
+    {
+
+    }
 }

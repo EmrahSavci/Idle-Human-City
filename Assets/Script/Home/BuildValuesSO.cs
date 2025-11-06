@@ -14,6 +14,8 @@ public class BuildValuesSO : ScriptableObject
     public int currentHumanCount = 0;
     public int homeIndex = 0;
     public int homeLevel = 1;
+    public int barValue = 1;
     public long updateMoneyAmount = 100;
     public float earnTimer = 3f;
+    public Sprite[] homeImage;
 }

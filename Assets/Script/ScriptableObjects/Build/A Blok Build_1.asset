@@ -12,12 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2db73cc816c48a6479d57cc097e46002, type: 3}
   m_Name: A Blok Build_1
   m_EditorClassIdentifier: 
+  blockName: A Block
+  homeName: Build_1
   _homeID: A Block Build_1
   homeOpenMoneyAmount: 100
+  x3MoneyAmount: 500
+  autoCollectMoneyAmount: 600
   isOpen: 0
   totalHumanCount: 5
   currentHumanCount: 0
   homeIndex: 0
   homeLevel: 1
+  barValue: 1
   updateMoneyAmount: 100
   earnTimer: 3
+  homeImage:
+  - {fileID: 21300000, guid: 0460c61c1cc28ff498673af1fd370c16, type: 3}
+  - {fileID: 21300000, guid: cf93a66ad15e5854db294050bc98353e, type: 3}

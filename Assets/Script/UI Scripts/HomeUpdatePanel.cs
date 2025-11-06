@@ -34,7 +34,18 @@ public class HomeUpdatePanel : MonoBehaviour
     [SerializeField] private Sprite _greenButtonSprite;
     [SerializeField] private Sprite _greyButtonSprite;
 
-    HomeData homeData;
+    [Space(10)]
+    [Header("Level Slider Bar")]
+    [SerializeField] private Slider _levelSliderBar;
+
+    [Space(10)]
+    [Header("Home Image")]
+    [SerializeField] private Image homeImage;
+    
+    
+
+    [Space(10)]
+    public HomeData homeData;
 
     private void OnEnable()
     {
@@ -46,9 +57,13 @@ public class HomeUpdatePanel : MonoBehaviour
     }
     private void Start()
     {
+        //
         _updateButton.onClick.AddListener(UpdateHome);
         _autoCollectButton.onClick.AddListener(BuyAutoCollect);
         _x3EarnButton.onClick.AddListener(Buy3XEarn);
+
+        _levelSliderBar.maxValue = 25;
+        ButtonClickableControll(MoneyManager.Instance.Money);
     }
     public void GetBuildData(HomeData buildData,string blockName,string homeName)
     {
@@ -74,7 +89,22 @@ public class HomeUpdatePanel : MonoBehaviour
         if(buildData.isx3Buying)
             _x3EarnButton.interactable = false;
 
-        ButtonClickableControll(MoneyManager.Instance.Money);
+
+        _levelSliderBar.value = buildData.barValue;
+        if (homeData.barValue % 25 == 0)
+        {
+            _levelSliderBar.value = 0;
+            homeData.barValue =1;
+            homeData.homeIndex++;
+            if (homeData.homeIndex >= 1)
+                homeData.homeIndex = 1;
+
+            SaveManager.Instance.OpenOrUpdateHome(homeData);
+            SaveManager.Instance.Save();
+        }
+
+        homeImage.sprite = buildData.homeImage[homeData.homeIndex];
+        
     }
     public void ButtonClickableControll(long totalMoney)
     {
@@ -95,7 +125,16 @@ public class HomeUpdatePanel : MonoBehaviour
     }
     public void UpdateHome()
     {
-
+        if(MoneyManager.Instance.SpendMoney((int)homeData.updateMoneyAmount) && homeData.homeIndex<2)
+        {
+            homeData.homeLevel++;
+            homeData.barValue++;
+            homeData.updateMoneyAmount +=(long)(homeData.updateMoneyAmount * 0.5f);
+            homeData.firstEarnMoneyAmount = homeData.firstEarnMoneyAmount + (homeData.homeLevel * 2);
+            SaveManager.Instance.OpenOrUpdateHome(homeData);
+            SaveManager.Instance.Save();
+            GetBuildData(homeData, _blockTitle_Text.text, _buildName_Text.text);
+        }
     }
     public void Buy3XEarn()
     {

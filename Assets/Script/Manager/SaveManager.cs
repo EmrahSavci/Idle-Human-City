@@ -153,7 +153,7 @@ public class HomeData
     public bool isActive = false;
     public int homeIndex = 0;
     public int homeLevel = 1;
-
+    public int barValue = 1;
     public int totalHumanCount = 5;
     public int currentHumanCount = 0;
 
@@ -167,6 +167,8 @@ public class HomeData
     public bool isAutoCollectBuying = false;
 
     public float earnMoneyTimer = 3f;
+
+    public Sprite[] homeImage=new Sprite[2];
 }
 
 [System.Serializable]
