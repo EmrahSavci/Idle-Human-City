@@ -63,7 +63,7 @@ public class HomeUpdatePanel : MonoBehaviour
         _x3EarnButton.onClick.AddListener(Buy3XEarn);
 
         _levelSliderBar.maxValue = 25;
-        ButtonClickableControll(MoneyManager.Instance.Money);
+        ButtonClickableControll(SaveManager.Instance.gameData.totalMoney);
     }
     public void GetBuildData(HomeData buildData,string blockName,string homeName)
     {

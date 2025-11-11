@@ -87,6 +87,7 @@ public class SpawnUI : MonoBehaviour
 
             _spawnData.spawnHumanMoney += 0.2f;
             _spawnData.curretHumanCount++;
+            _capacityText.text = _spawnData.curretHumanCount + "/" + _spawnData.maxSpawnCount;
             SaveManager.Instance.Save();
 
             //Spawn Human Event

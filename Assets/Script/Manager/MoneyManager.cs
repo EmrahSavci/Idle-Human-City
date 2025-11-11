@@ -35,7 +35,7 @@ public class MoneyManager : MonoBehaviour
             AddMoney(increaseAMount);
         }
     }
-    public void AddMoney(int amount)
+    public void AddMoney(long amount)
     {
         SaveManager.Instance.gameData.totalMoney += amount;
         SaveManager.Instance.Save();

@@ -31,8 +31,7 @@ public class BuildBase : MonoBehaviour
             UpdatePanels.instance.ShowHomeUpdatePanel(homeData, homeFirstValues.blockName, homeFirstValues.homeName);
         else if(MoneyManager.Instance.SpendMoney((int)homeData.firstEarnMoneyAmount))
         {
-            buildBuyArea.gameObject.SetActive(false);
-            _childHomes[homeData.homeIndex].gameObject.SetActive(true);
+            OpenedHome();
             homeData.isActive = true;
             SaveManager.Instance.OpenOrUpdateHome(homeData);
             SaveManager.Instance.Save();
@@ -70,22 +69,34 @@ public class BuildBase : MonoBehaviour
         }
         if (homeData.isActive)
         {
-            buildBuyArea.gameObject.SetActive(false);
-            _childHomes[homeData.homeIndex].gameObject.SetActive(true);
-            if(homeData.currentHumanCount!=homeData.totalHumanCount)
-            {
-                _childHomes[homeData.homeIndex].Init();
-                homeMoneyPanel._peopleCountPanel.gameObject.SetActive(true);
-                homeMoneyPanel.UpdateHumanCountAtHome(homeData.currentHumanCount, homeData.totalHumanCount);
-            }
+            OpenedHome();
+            
         }
         else
         OnChangedMoney(MoneyManager.Instance.Money);
     }
+    void OpenedHome()
+    {
+        buildBuyArea.gameObject.SetActive(false);
+        _childHomes[homeData.homeIndex].gameObject.SetActive(true);
+
+        homeMoneyPanel.homeData = homeData;
+        homeMoneyPanel._peopleCountPanel.gameObject.SetActive(true);
+        homeMoneyPanel.UpdateHumanCountAtHome(homeData.currentHumanCount, homeData.totalHumanCount);
+
+        if (homeData.currentHumanCount != homeData.totalHumanCount)
+        {
+            _childHomes[homeData.homeIndex].Init();
+
+
+        }
+        else
+            homeMoneyPanel.CircleBarFill(homeData.earnMoneyTimer);
+    }
     public void OnChangedMoney(long money)
     {
         buildBuyMoneyAmountText.text = MoneyManager.Instance.FormatMoney(homeFirstValues.homeOpenMoneyAmount)+"$";
-        if(SaveManager.Instance.gameData.totalMoney < money)
+        if(SaveManager.Instance.gameData.totalMoney < homeFirstValues.homeOpenMoneyAmount)
         {
             buildBuyArea.material = buyAreaDisableMat;
         }
@@ -99,6 +110,10 @@ public class BuildBase : MonoBehaviour
     {
         homeData.currentHumanCount++;
         homeMoneyPanel.UpdateHumanCountAtHome(homeData.currentHumanCount, homeData.totalHumanCount);
+        if(homeData.currentHumanCount>=homeData.totalHumanCount)
+        {
+            homeMoneyPanel.CircleBarFill(homeData.earnMoneyTimer);
+        }
         SaveManager.Instance.OpenOrUpdateHome(homeData);
         SaveManager.Instance.Save();
     }

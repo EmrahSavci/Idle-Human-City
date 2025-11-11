@@ -625,7 +625,7 @@ Animator:
   m_Avatar: {fileID: 9000000, guid: 0930b1d3ad590114d99d9c9ce02a524f, type: 3}
   m_Controller: {fileID: 9100000, guid: ffc0d77647ec7a94bb72dac8ac04ddc8, type: 2}
   m_CullingMode: 1
-  m_UpdateMode: 0
+  m_UpdateMode: 1
   m_ApplyRootMotion: 1
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0

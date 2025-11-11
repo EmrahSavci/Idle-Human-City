@@ -49,24 +49,15 @@ public class Turret : MonoBehaviour
             Debug.DrawRay(pylon.position, dir,Color.red);
             if (dir.sqrMagnitude > 0.01f)
             {
-                Quaternion lookRotation = Quaternion.LookRotation(dir, Vector3.up);
+                Vector3 dirToTarget = enemyTarget.position - pylon.position;
+                dirToTarget.y = 0; // Y eksenindeki farkı yok say → sadece sağ-sol dönüş
+                if (dirToTarget.sqrMagnitude > 0.01f)
+                {
+                    Quaternion lookY = Quaternion.LookRotation(dirToTarget, Vector3.up);
+                    pylon.rotation = Quaternion.Lerp(pylon.rotation, lookY, barrelRotateSpeed * Time.deltaTime);
+                }
 
-                Vector3 euler = lookRotation.eulerAngles;
 
-                // Unity Euler açıları 0–360 arası gelir → önce -180 / 180’e dönüştürelim
-                if (euler.x > 180) euler.x -= 360;
-
-                // X açısını -15 ile +15 arası kısıtla
-                euler.x = Mathf.Clamp(euler.x, -15f, 15f);
-
-                // Y serbest, Z sabit kalsın
-                euler.z = 0f;
-
-                Quaternion clampedRotation = Quaternion.Euler(euler);
-
-                pylon.rotation = Quaternion.Lerp(pylon.rotation, clampedRotation, 5 * Time.deltaTime);
-
-                
             }
 
         }

@@ -76,8 +76,8 @@ Material:
     - _HaloDepthFade: 0.5
     - _HaloPosterize: 1
     - _HaloSize: 0
-    - _LightPosterize: 0
-    - _LightSoftness: 0.153
+    - _LightPosterize: 15
+    - _LightSoftness: 0.099
     - _NoiseMovement: 0
     - _NoiseScale: 1
     - _Noisiness: 0
@@ -90,7 +90,7 @@ Material:
     - _RandomOffset: 0
     - _ReceiveShadows: 1
     - _ScreenShadows: 0
-    - _ShadingBlend: 0.153
+    - _ShadingBlend: 0.321
     - _ShadingSoftness: 0.461
     - _ShadowThreshold: 0.5
     - _ShadowsHEAVY: 0
@@ -110,6 +110,6 @@ Material:
     - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
     - _FlickerHue: {r: 1, g: 0.9504018, b: 0, a: 1}
     - _HaloTint: {r: 1, g: 1, b: 1, a: 1}
-    - _LightTint: {r: 38.93715, g: 29.477844, b: 0, a: 0.5254902}
+    - _LightTint: {r: 38.93715, g: 29.477844, b: 0, a: 0.22745098}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

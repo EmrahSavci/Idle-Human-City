@@ -34,7 +34,7 @@ public class MainTurret : MonoBehaviour
     public string turretID; // Inspector’da her turret için farklý ID ver
     public int playerMoney = 500;
     private TurretData data;
-    private Health myHealth;
+    public Health myHealth;
     [Space(15)]
     [Header("Enemy Target")]
     public LayerMask targetLayer;
@@ -43,7 +43,7 @@ public class MainTurret : MonoBehaviour
     private void Start()
     {
         // Turret verisini al veya yoksa yeni oluþtur
-        myHealth=GetComponent<Health>();
+       // myHealth=GetComponent<Health>();
         data = SaveManager.Instance.GetTurret(turretID);
         if (data == null)
         {
